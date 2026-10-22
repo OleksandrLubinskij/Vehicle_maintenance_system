@@ -92,13 +92,11 @@ export class AuthorizationPage extends BaseWindow {
                                     router.navigate("POST", "users");
                                 } else {
                                     await api.users.login(user_data);
-                                    console.log("Авторизація успішна");
-                                    setTimeout(() => {
-                                        router.navigate("GET", "cars");
-                                    }, 50);
-                                    localStorage.setItem("is_authenticated", "true");
                                     const current_user = await api.users.get_me();
+                                    localStorage.setItem("is_authenticated", "true");
                                     localStorage.setItem("role", current_user.role);
+                                    console.log("Авторизація успішна");
+                                    router.navigate("GET", "cars");
                                 }
                             } catch (error) {
                                 console.error("Помилка при відправці даних:", error.message);

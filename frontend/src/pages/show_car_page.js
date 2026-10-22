@@ -53,8 +53,6 @@ export class ShowCarPage extends BaseWindow {
     ];
 
     this.cars = [];
-    this.visibility =
-      localStorage.getItem("role") === ROLE.USER ? "hidden" : "";
   }
 
   render_car_card(car_data) {
@@ -64,7 +62,7 @@ export class ShowCarPage extends BaseWindow {
     const indicatorImg = INDICATORS[worstMaintenanceId]["img"];
     const textColor = INDICATORS[worstMaintenanceId]["text_color"];
     const production_year_output = car_data["production_year"] != null ? ` | ${car_data["production_year"]}` : "";
-
+    const visibility = localStorage.getItem("role") === ROLE.USER ? "hidden" : "";
     return `
         <article data-method="GET" data-entity="cars" data-id="${car_data["id"]}"  class="car_card_main bg-car-card-bg cursor-pointer border border-car-card-border flex flex-col md:flex-row items-stretch rounded-xl overflow-hidden shadow-sm m-4 hover:shadow-lg transition-shadow">
             
@@ -100,7 +98,7 @@ export class ShowCarPage extends BaseWindow {
             "POST",
             "fuel_logs",
             car_data["id"],
-            `${this.visibility} btn-refuel border border-transparent hover:border-fuel-btn-border hover:bg-fuel-btn-bg hover:text-fuel-btn-text rounded-lg lg:px-3 lg:py-1.5 text-v-actions-color`,
+            `${visibility} btn-refuel border border-transparent hover:border-fuel-btn-border hover:bg-fuel-btn-bg hover:text-fuel-btn-text rounded-lg lg:px-3 lg:py-1.5 text-v-actions-color`,
           )}
 
           ${icon_value_text(
@@ -110,7 +108,7 @@ export class ShowCarPage extends BaseWindow {
             `PATCH`,
             `cars`,
             car_data["id"],
-            `${this.visibility} border border-transparent hover:border-edit-btn-border hover:bg-edit-btn-bg rounded-lg lg:px-3 lg:py-1.5 text-v-actions-color hover:text-edit-btn-text`,
+            `${visibility} border border-transparent hover:border-edit-btn-border hover:bg-edit-btn-bg rounded-lg lg:px-3 lg:py-1.5 text-v-actions-color hover:text-edit-btn-text`,
           )}
 
           ${icon_value_text(
@@ -120,7 +118,7 @@ export class ShowCarPage extends BaseWindow {
             `POST`,
             `maintenance_log`,
             car_data["id"],
-            `${this.visibility} border border-transparent hover:border-add-repair-btn-border hover:bg-add-repair-btn-bg rounded-lg lg:px-3 lg:py-1.5 text-v-actions-color hover:text-add-repair-btn-text`,
+            `${visibility} border border-transparent hover:border-add-repair-btn-border hover:bg-add-repair-btn-bg rounded-lg lg:px-3 lg:py-1.5 text-v-actions-color hover:text-add-repair-btn-text`,
           )}
       </div>
     </div>
@@ -264,10 +262,9 @@ export class ShowCarPage extends BaseWindow {
     card_container.addEventListener("click", (event) => {
       const is_button = event.target.closest("button");
 
-      // Обробка кнопки "Заправити" (модалка, без роутингу)
       if (is_button && is_button.classList.contains("btn-refuel")) {
         event.preventDefault();
-        event.stopPropagation(); // Не даємо події дійти до глобального роутера
+        event.stopPropagation();
 
         const card = is_button.closest(".car_card_main");
         if (card) {
@@ -276,17 +273,13 @@ export class ShowCarPage extends BaseWindow {
         }
         return;
       }
-
-      // Якщо це інша кнопка (Редагувати, Додати ремонт),
-      // просто виходимо. Подія "спливе" вгору і її зловить router.js!
       if (is_button) return;
 
-      // Якщо клікнули по самій картці - переходимо на деталі авто
       const card = event.target.closest(".car_card_main");
       if (card) {
-        const method = card.getAttribute("data-method"); // "GET"
-        const entity = card.getAttribute("data-entity"); // "cars"
-        const id = card.getAttribute("data-id"); // ID авто
+        const method = card.getAttribute("data-method");
+        const entity = card.getAttribute("data-entity"); 
+        const id = card.getAttribute("data-id");
 
         router.navigate(method, entity, id);
       }

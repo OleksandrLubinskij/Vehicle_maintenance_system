@@ -4,7 +4,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const menu_elem_btns = document.querySelectorAll(".menu_btn");
   if (menuToggle && navMenu) {
     menuToggle.addEventListener("click", () => {
-      console.log("Hello")
       navMenu.classList.toggle("hidden");
       navMenu.classList.toggle("flex");
     });

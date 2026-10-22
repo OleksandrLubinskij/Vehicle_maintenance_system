@@ -53,18 +53,13 @@ class Router {
     get current_path() { return this._current_path; }
     set current_path(new_path) { this._current_path = new_path; }
 
-    // Задаємо значення за замовчуванням
     load_page(method = null, entity = null, id = null) {
         control_nav_menu_visibility();
         
-        // 1. Якщо аргументи не передані (прямий захід по URL або popstate), парсимо адресний рядок
         const path_parts = window.location.pathname.split("/").filter(Boolean);
-        console.log(path_parts);
         const current_entity = entity || path_parts[0] || "users";
         const current_id = id ?? (path_parts.length > 1 ? path_parts[1] : null);
         const current_method = method || (current_entity === "users" ? "POST" : "GET");
-        console.log(current_id);
-        // 2. Шукаємо конфігурацію роута
         const entityRoutes = this.routes[current_entity];
         const routeConfig = entityRoutes ? entityRoutes[current_method] : null;
         let pageInstance;
@@ -92,7 +87,6 @@ class Router {
                         mode = AUTHORIZATION_PAGE_MODE.LOGIN;
                         break;
                 }
-                console.log(mode);
                 pageInstance = new Class(page_title, mode);
             }
             else if (mode !== undefined) {
@@ -108,13 +102,11 @@ class Router {
     }
 
     navigate(method=null, entity=null, id=null) {
-        // Формуємо новий шлях для браузера
         let new_path = `/${entity}`;
         if (id !== null && id !== undefined) {
             new_path += `/${id}`;
         }
 
-        // Зберігаємо method, entity та id у state історії браузера
         window.history.pushState({ method, entity, id }, "", new_path);
         this._current_path = new_path;
         this.load_page(method, entity, id);
@@ -123,7 +115,6 @@ class Router {
 
 export const router = new Router();
 
-// Ініціалізація при першому завантаженні сторінки без аргументів (спрацює дефолтний парсинг URL)
 const initial_path_parts = window.location.pathname.split("/").filter(Boolean);
 const initial_entity = initial_path_parts[0] || "users";
 const initial_id = initial_path_parts.length > 1 ? initial_path_parts[1] : null;
@@ -150,11 +141,9 @@ document.addEventListener("click", (event) => {
 });
 
 window.addEventListener("popstate", (event) => {
-    // Якщо користувач натиснув "Назад" і там є збережений state, використовуємо його
     if (event.state) {
         router.load_page(event.state.method, event.state.entity, event.state.id);
     } else {
-        // Якщо state порожній, дозволяємо load_page самостійно розібрати URL
         router.load_page();
     }
 });

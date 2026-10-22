@@ -10,6 +10,7 @@ export function control_nav_menu_visibility() {
         nav_menu.classList.remove("hidden");
     } else {
         nav_menu.classList.add("hidden");
+        return;
     }
 
     const create_button_visibility = {
