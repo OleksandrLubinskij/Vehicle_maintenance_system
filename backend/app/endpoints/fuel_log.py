@@ -6,6 +6,7 @@ from app.schemas import RefuelCarModel
 from services.car_refuel_facade.car_refuel_facade import CarRefuelFacade
 from services.car_refuel_facade.fabric_car_refuel_facade import get_car_refuel_facade
 router = APIRouter()
+allow_admin_only = RoleChecker(["Admin"])
 
 @router.get("/")
 async def read_fuel_log_by_car_id(car_id: int, 
@@ -23,7 +24,7 @@ async def read_fuel_log(id: int,
     result = await fuel_log_service.fetch_by_id(id)
     return result
 
-@router.post("/{car_id}")
+@router.post("/{car_id}", dependencies=[Depends(allow_admin_only)])
 async def create_fuel_log(car_id: int, 
                           fuel_log_data: RefuelCarModel, 
                           car_refuel_facade: CarRefuelFacade = Depends(get_car_refuel_facade)):

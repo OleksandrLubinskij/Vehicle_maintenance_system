@@ -32,15 +32,15 @@ async def read_car(id: int,
     if len(fields_list) > 0: return car
     return (await dashboard_facade.compile_car_and_car_indicators([car], [id]))[id]
 
-@router.post("/")
+@router.post("/", dependencies=[Depends(allow_admin_only)])
 async def create_car(car_data: CarModel, vehicle_service: VehicleService = Depends(get_vehicle_service)):
     result = await vehicle_service.register(car_data)
     return result
 
-@router.patch("/{id}")
+@router.patch("/{id}", dependencies=[Depends(allow_admin_only)])
 async def edit_car(id: int, car_new_data: CarUpdate, vehicle_service: VehicleService = Depends(get_vehicle_service)):
      await vehicle_service.update(id=id, new_data=car_new_data)
 
-@router.delete("/{id}")
+@router.delete("/{id}", dependencies=[Depends(allow_admin_only)])
 async def delete_car(id:int, vehicle_service: VehicleService = Depends(get_vehicle_service)):
      await vehicle_service.remove(id)

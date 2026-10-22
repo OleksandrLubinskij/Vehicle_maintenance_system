@@ -31,20 +31,20 @@ async def read_maintenance_log(log_id: int,
     result = await maintenance_log_service.fetch_by_id(log_id)
     return result
 
-@router.post("/{car_id}")
+@router.post("/{car_id}", dependencies=[Depends(allow_admin_only)])
 async def create_maintenance_log(car_id:int, 
                                  car_data: MaintainenceLogModel, 
                                  maintenance_log_service: MaintenanceLogService = Depends(get_maintenance_log_service)):
     await maintenance_log_service.register(car_id, car_data)
     
 
-@router.patch("/{id}")
+@router.patch("/{id}", dependencies=[Depends(allow_admin_only)])
 async def edit_maintenance_log(id: int, 
                                car_new_data: MaintainenceLogUpdate, 
                                maintenance_log_service: MaintenanceLogService = Depends(get_maintenance_log_service)):
      await maintenance_log_service.update(id=id, new_data=car_new_data)
 
-@router.delete("/{id}")
+@router.delete("/{id}", dependencies=[Depends(allow_admin_only)])
 async def delete_maintenance_log(id:int, 
                                  maintenance_log_service: MaintenanceLogService = Depends(get_maintenance_log_service)):
      await maintenance_log_service.remove(id)

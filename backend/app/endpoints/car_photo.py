@@ -4,9 +4,12 @@ from services.cars.car_service import VehicleService
 from PIL import UnidentifiedImageError
 from app.s3.fabric_s3 import get_s3
 from app.s3.s3_client import S3Client
-router = APIRouter()
+from api.v1.auth.dependencies import RoleChecker
 
-@router.post("/upload/{car_id}")
+router = APIRouter()
+allow_admin_only = RoleChecker(["Admin"])
+
+@router.post("/upload/{car_id}", dependencies=[Depends(allow_admin_only)])
 async def upload_car_photo(car_id: int, 
                            new_car_photo: UploadFile = File(...),
                            vehicle_service: VehicleService = Depends(get_vehicle_service),

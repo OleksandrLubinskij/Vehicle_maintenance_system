@@ -5,9 +5,12 @@ from api.v1.auth.exceptions import InvalidPasswordError
 from services.users.user_service import UserService
 from services.users.fabric_users import get_user_service
 from api.v1.auth.api_auth import AuthFacade
+from api.v1.auth.dependencies import RoleChecker
+
+allow_admin_only = RoleChecker(["Admin"])
 router = APIRouter()
 
-@router.get("/")
+@router.get("/", dependencies=[Depends(allow_admin_only)])
 async def read_all_users(user_service: UserService = Depends(get_user_service)):
 
     return await user_service.fetch_all()
